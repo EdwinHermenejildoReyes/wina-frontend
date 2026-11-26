@@ -249,7 +249,7 @@ export default function ProductoPage() {
 
             <h2 className="font-display font-bold text-cafe text-base">Personaliza tu torta</h2>
 
-            {estilosDisp.length > 1 && (
+            {estilosDisp.length > 0 && (
               <div>
                 <p className="text-xs font-semibold text-dark/50 uppercase tracking-wide mb-2">Estilo</p>
                 <div className="flex flex-wrap gap-2">
