@@ -100,7 +100,7 @@ export default function ProductoPage() {
         setProducto(p);
         if (p.tiene_variantes && p.variantes?.length) {
           const estilos = uniqueBy(p.variantes.filter(v => v.estilo), 'estilo');
-          if (estilos.length === 1) setEstiloSel(estilos[0].estilo);
+          if (estilos.length >= 1) setEstiloSel(estilos[0].estilo);
         }
       })
       .catch(() => router.replace("/menu"))
