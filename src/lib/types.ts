@@ -104,10 +104,13 @@ export interface PedidoDetalle {
   id: number;
   producto: number;
   producto_nombre: string;
+  imagen: string | null;      // miniatura: imagen del estilo elegido, o la del producto
   variante: number | null;
   variante_label: string | null;
   cantidad: number;
   precio_unitario: string;
+  extras_detalle?: { id: number; nombre: string; precio: string | number }[];
+  extras_precio?: string;
   personalizacion: string;
   subtotal: string;
 }

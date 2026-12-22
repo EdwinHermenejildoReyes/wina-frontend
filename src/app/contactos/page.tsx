@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Instagram, MessageCircle, Send, Leaf, Heart, Star, Clock, Gift, Facebook } from "lucide-react";
 import IconTikTok from "@/components/ui/IconTikTok";
 import NavBar from "@/components/NavBar";
+import { POLITICA_PEDIDOS } from "@/lib/politica";
 
 const WHATSAPP_URL  = "https://wa.me/593982541274";
 const INSTAGRAM_URL = "https://www.instagram.com/dulcesypasteleswina";
@@ -190,7 +191,7 @@ export default function ContactosPage() {
               <div className="bg-crema-alt rounded-2xl p-5">
                 <p className="font-display font-bold text-cafe text-sm mb-1">Política de pedidos</p>
                 <p className="text-xs text-dark/65 leading-relaxed text-justify">
-                  Nuestros productos son elaborados exclusivamente para cada cliente. Una vez confirmado el pedido y emitida la nota de venta, no se aceptan devoluciones por cambios de opinión.
+                  {POLITICA_PEDIDOS}
                 </p>
               </div>
             </div>

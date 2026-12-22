@@ -9,6 +9,8 @@ import api from "@/lib/api";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import NavBar from "@/components/NavBar";
+import { POLITICA_PEDIDOS } from "@/lib/politica";
+import type { CarritoItem } from "@/lib/types";
 
 if (!process.env.NEXT_PUBLIC_IVA_PORCENTAJE) {
   throw new Error("Variable de entorno NEXT_PUBLIC_IVA_PORCENTAJE no definida");
@@ -20,12 +22,20 @@ const DIAS_MIN_PREPARACION = 2;
 
 const DATOS_BANCARIOS = {
   banco:      "Banco de Guayaquil",
-  tipo:       "Cuenta corriente",
-  numero:     "Próximamente",
-  titular:    "Wina Dulces y Pasteles",
-  ruc:        "Próximamente",
+  tipo:       "Cuenta de ahorros",
+  numero:     "56822955",
+  titular:    "María José Mantilla",
+  cedula:     "0920743135",
+  correo:     "dulcesypasteleswina@gmail.com",
   whatsapp:   "+593 98 254 1274",
 };
+
+// Miniatura del ítem: imagen del estilo elegido (administrable en Django admin →
+// Producto → Imágenes por estilo); si no hay, la imagen general del producto.
+function miniaturaItem(item: CarritoItem): string | null {
+  const estiloId = item.variante?.estilo;
+  return (estiloId && item.producto.imagenes_estilos?.[estiloId]) || item.producto.imagen || null;
+}
 
 // ── Helpers de validación ─────────────────────────────────────────────────────
 
@@ -182,11 +192,12 @@ export default function CarritoPage() {
         {/* ── Items ── */}
         {items.map((item) => {
           const precioUnit = parseFloat(item.variante?.precio_efectivo ?? item.producto.precio);
+          const miniatura  = miniaturaItem(item);
           return (
             <div key={item.carritoKey} className="bg-white rounded-3xl p-4 flex gap-4 shadow-sm border border-gris-borde">
               <div className="relative w-20 h-20 rounded-2xl overflow-hidden bg-crema-alt shrink-0 border border-gris-borde">
-                {item.producto.imagen
-                  ? <Image src={item.producto.imagen} alt={item.producto.nombre} fill className="object-cover" />
+                {miniatura
+                  ? <Image src={miniatura} alt={item.producto.nombre} fill className="object-cover" />
                   : <div className="w-full h-full flex items-center justify-center text-3xl">🍰</div>}
               </div>
               <div className="flex-1 min-w-0">
@@ -255,18 +266,19 @@ export default function CarritoPage() {
             {[
               { label: "Banco",     valor: DATOS_BANCARIOS.banco },
               { label: "Tipo",      valor: DATOS_BANCARIOS.tipo },
-              { label: "Cuenta",    valor: DATOS_BANCARIOS.numero },
+              { label: "Cuenta",    valor: DATOS_BANCARIOS.numero, copiable: true },
               { label: "Titular",   valor: DATOS_BANCARIOS.titular },
-              { label: "RUC",       valor: DATOS_BANCARIOS.ruc },
+              { label: "Cédula",    valor: DATOS_BANCARIOS.cedula, copiable: true },
+              { label: "Correo",    valor: DATOS_BANCARIOS.correo, copiable: true },
               { label: "WhatsApp",  valor: DATOS_BANCARIOS.whatsapp, copiable: true },
             ].map(({ label, valor, copiable }) => (
               <div key={label} className="flex items-center justify-between bg-white/10 rounded-xl px-3 py-2">
-                <div>
+                <div className="min-w-0">
                   <p className="text-crema/50 text-[10px] uppercase tracking-wide">{label}</p>
-                  <p className="text-white text-sm font-semibold">{valor}</p>
+                  <p className="text-white text-sm font-semibold break-all">{valor}</p>
                 </div>
                 {copiable && (
-                  <button onClick={() => copiar(valor)} className="text-crema/60 hover:text-rosa transition-colors">
+                  <button onClick={() => copiar(valor)} aria-label={`Copiar ${label}`} className="shrink-0 ml-2 text-crema/60 hover:text-rosa transition-colors">
                     <Copy className="w-4 h-4" />
                   </button>
                 )}
@@ -396,10 +408,7 @@ export default function CarritoPage() {
           </button>
           {politicaExpand && (
             <p className="text-xs text-dark/65 leading-relaxed text-justify mt-3">
-              Nuestros productos son elaborados exclusivamente para cada cliente. Una vez confirmado el pedido
-              y emitida la nota de venta, no se aceptan devoluciones por cambios de opinión. En caso de
-              inconformidad con el producto, comunícate con nosotros por WhatsApp dentro de las 24 horas
-              siguientes a la entrega.
+              {POLITICA_PEDIDOS}
             </p>
           )}
           <label className="flex items-start gap-3 mt-3 cursor-pointer">

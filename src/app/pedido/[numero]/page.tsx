@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Clock, ChefHat, Package, ShoppingBag, CheckCircle, XCircle } from "lucide-react";
+import Image from "next/image";
+import { Clock, ChefHat, Package, CheckCircle, XCircle, ShieldCheck } from "lucide-react";
 import api from "@/lib/api";
 import type { Pedido, EstadoPedido } from "@/lib/types";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import NavBar from "@/components/NavBar";
+import { POLITICA_PEDIDOS } from "@/lib/politica";
 
 // ── Config de estados ─────────────────────────────────────────────────────────
 
@@ -142,9 +144,14 @@ export default function PedidoPage() {
 
           {pedido.detalles?.map((d, i) => (
             <div key={i} className="flex items-start gap-3 px-5 py-3.5 border-b border-gris-borde last:border-0">
-              {/* Cantidad badge */}
-              <div className="shrink-0 w-7 h-7 rounded-full bg-crema-alt border border-gris-borde flex items-center justify-center">
-                <span className="text-xs font-bold text-cafe">{d.cantidad}</span>
+              {/* Miniatura + cantidad badge */}
+              <div className="relative shrink-0 w-14 h-14 rounded-xl overflow-hidden bg-crema-alt border border-gris-borde">
+                {d.imagen
+                  ? <Image src={d.imagen} alt={d.producto_nombre} fill sizes="56px" className="object-cover" />
+                  : <div className="w-full h-full flex items-center justify-center text-2xl">🍰</div>}
+                <span className="absolute bottom-0.5 right-0.5 min-w-5 h-5 px-1 rounded-full bg-cafe text-white text-[10px] font-bold flex items-center justify-center">
+                  {d.cantidad}
+                </span>
               </div>
 
               <div className="flex-1 min-w-0">
@@ -155,10 +162,13 @@ export default function PedidoPage() {
                 {d.personalizacion && (
                   <p className="text-xs text-gray-400 mt-0.5 italic">"{d.personalizacion}"</p>
                 )}
+                {d.extras_detalle?.map((e) => (
+                  <p key={e.id} className="text-xs text-gray-400 mt-0.5">+ {e.nombre}</p>
+                ))}
               </div>
 
               <p className="shrink-0 text-sm font-bold text-rosa ml-2">
-                ${(parseFloat(d.precio_unitario) * d.cantidad).toFixed(2)}
+                ${parseFloat(d.subtotal).toFixed(2)}
               </p>
             </div>
           ))}
@@ -188,6 +198,14 @@ export default function PedidoPage() {
             </div>
           </div>
         )}
+
+        {/* ── Política de pedidos ── */}
+        <div className="bg-white rounded-3xl px-5 py-4 border border-gris-borde shadow-sm">
+          <p className="flex items-center gap-1.5 font-display font-bold text-cafe text-sm mb-2">
+            <ShieldCheck className="w-4 h-4" /> Política de pedidos
+          </p>
+          <p className="text-xs text-dark/65 leading-relaxed text-justify">{POLITICA_PEDIDOS}</p>
+        </div>
 
         {/* ── Notas ── */}
         {pedido.notas && (
